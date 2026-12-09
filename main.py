@@ -23,6 +23,16 @@ def main() -> int:
         os.makedirs(parent, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    # Second pass: read back what was written and re-check the gate on the
+    # decoded text as written — a write that silently differs must fail loud.
+    with open(out, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != text:
+        print("entry mismatch: file content differs from ENTRY", file=sys.stderr)
+        return 1
+    if not (1 <= len(written) <= 140) or not written.strip():
+        print(f"written entry fails gate: {len(written)} chars", file=sys.stderr)
+        return 1
     print(text)
     return 0
 
